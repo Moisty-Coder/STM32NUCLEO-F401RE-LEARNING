@@ -1,0 +1,3 @@
+Putty is used to receive text data over a UART/serial connection between laptop and the micrcontroller. 
+The configuration settings are referred in STMCubeMax duch as the baud rate, data bits and the stop bits while the 
+serial line is referred from device manager-> ports (COM3)
