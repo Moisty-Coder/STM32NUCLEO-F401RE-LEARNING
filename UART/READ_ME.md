@@ -41,4 +41,5 @@ The serial line can be found through device manager > ports as seen below. (Note
 
 \
 Thus, the Putty configurations are shown as shown:
+
 ![](images/putty_configurations.png)
