@@ -39,3 +39,5 @@ Core/Src/system_stm32f4xx.c
 Core/Src/usart.c
 
 CMakeLists.txt
+
+*.ioc
