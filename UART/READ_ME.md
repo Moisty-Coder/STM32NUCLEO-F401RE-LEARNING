@@ -1,7 +1,11 @@
 ## UART (Universal Asynchronous Receiver Transmitter)
 
 ### Function:
-This project serves as an introduction to UART which basically transmits information from the microcontroller and sends it to the laptop via a display window (putty).
+This serves as an intermediate challenge that combines past knowledge and applies UART. The program functions to control the green LED (PA5) by accepting specific user input through putty. At the same, the program also checks when the blue button has been pressed, and if so, transmits a display warning in putty while making the LED blink. In this fault state, no other user input may be accepted unlesss the microcontroller is reset.
+
+### Constraints:
+- The user input must be parsed and handled to prevent invalid syntax that could cause errors.
+- The interface should be user friendly, allowing the user to see real time typed input and backspace input.
 
 ---
 ---
