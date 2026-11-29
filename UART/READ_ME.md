@@ -1,7 +1,7 @@
 ## UART (Universal Asynchronous Receiver Transmitter)
 
 ### Function:
-This project serves as an introduction to UART which basically transmit information from the micrcontroller and sends it to the laptop via a display window (putty).
+This project serves as an introduction to UART which basically transmits information from the microcontroller and sends it to the laptop via a display window (putty).
 
 ---
 ---
@@ -23,10 +23,6 @@ USART2 global interrupt: (enabled)
 ---
 
 ## Notes & Pictures
-Putty is used to continuosly receive text data over a UART/serial connection between laptop and the microcontroller. This can be seen in the image below:
-
-![](images/putty_display.png)
-
 
 For UART, it is crucial to use the correct parameters (baud rate, serial line) in Putty to ensure that data is being sent correctly as the right timings and location.
 

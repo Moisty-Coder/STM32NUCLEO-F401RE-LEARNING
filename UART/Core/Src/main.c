@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stm32f4xx_hal.h"
+#include "stm32f4xx_hal_uart.h"
 #include <stdint.h>
 
 /* Private includes ----------------------------------------------------------*/
@@ -45,8 +46,18 @@
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
+//* Microcontroller Transmit Variables
 uint8_t tx_buffer[] = "Introduction to USART!\r\n"; // Transmit from microcontroller to laptop
 uint16_t char_size = (uint16_t)(sizeof(tx_buffer) - 1); // Takes size of string
+
+//* Laptop Receive Variables
+uint8_t rx_indx;
+uint8_t rx_data[8];
+uint8_t rx_buffer[100];
+uint8_t transfer_complete;
+
+uint16_t data_size = (uint16_t)(sizeof(rx_data));
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -93,6 +104,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+  HAL_UART_Receive_IT(&huart2, rx_data, data_size); // Starts checking for data being received without pausing the program (non-blocking)
 
   /* USER CODE END 2 */
 
@@ -103,8 +115,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    HAL_UART_Transmit(&huart2, tx_buffer, char_size,10); // Transmit data function
-    HAL_Delay(1000); // Transmit data in intervals of 1 second
+    // HAL_UART_Transmit(&huart2, tx_buffer, char_size, 10); // Transmit data function
+    // HAL_Delay(1000); // Transmit data in intervals of 1 second
   }
   /* USER CODE END 3 */
 }
@@ -228,6 +240,15 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) //  Initiates when ALL the data has been received
+{
+  /* Prevent unused argument(s) compilation warning */
+  UNUSED(huart);
+  /* NOTE: This function should not be modified, when the callback is needed,
+           the HAL_UART_RxCpltCallback could be implemented in the user file
+   */
+  HAL_UART_Transmit(&huart2, rx_data, data_size, 10); // Transmit back data that was received
+}
 
 /* USER CODE END 4 */
 
