@@ -10,6 +10,28 @@ This serves as an intermediate challenge that combines past knowledge and applie
 ---
 ---
 
+### Flowchart:
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialize Hardware & UART]
+    B --> C{Blue Button Pressed?}
+    
+    C -- Yes --> D[Transmit Warning to PuTTY]
+    D --> E[Blink Green LED PA5]
+    E --> F{Microcontroller Reset?}
+    F -- No --> E
+    F -- Yes --> B
+
+    C -- No --> G{UART Data Received?}
+    G -- No --> C
+    G -- Yes --> H[Echo Character / Handle Backspace]
+    H --> I{Enter Key Pressed?}
+    I -- No --> C
+    I -- Yes --> J[Parse Command & Update PA5 LED]
+    J --> C
+```
+
+
 ### Special Configurations:
 
 ### User Labels
