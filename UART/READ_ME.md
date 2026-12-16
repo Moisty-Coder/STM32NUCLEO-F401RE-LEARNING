@@ -36,14 +36,15 @@ flowchart TD
 
 ### User Labels
 (21)-PC13-ANTI_TAMP: BLUE_BUTTON,\
-(2)-PA5: GREEN_LED,
+(2)-PA5: Green_LED
 
 ---
 ### USART
 Mode: Asynchronous
 
 #### NVIC
-USART2 global interrupt: (enabled)
+USART2 global interrupt: (enabled)\
+EXTI line[15:10] interrupts: (enabled)
 
 ---
 ---

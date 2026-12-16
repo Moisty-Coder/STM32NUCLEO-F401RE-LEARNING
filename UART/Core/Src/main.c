@@ -262,7 +262,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   if (GPIO_Pin == BLUE_BUTTON_Pin)
   {
-    HAL_GPIO_WritePin(Green_LED_GPIO_Port, Green_LED_Pin, GPIO_PIN_SET); // Turns on Green LED
+    HAL_GPIO_WritePin(Green_LED_GPIO_Port, Green_LED_Pin, LED_ON); // Turns on Green LED
     HAL_UART_Transmit(&huart2, tx_warning, tx_char_size, 10);
   }
   else
