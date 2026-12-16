@@ -3,6 +3,9 @@
   ******************************************************************************
   * @file           : main.c
   * @brief          : Main program body
+  * TODO:
+    //* Work on input parsing, and displaying puTTY input screen.
+    //* Improve Interrupt system by preventing multiple fault warnings.
   ******************************************************************************
   * @attention
   *
@@ -18,9 +21,6 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "stm32f4xx_hal.h"
-#include "stm32f4xx_hal_uart.h"
-#include <stdint.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -34,7 +34,10 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define LED_OFF    GPIO_PIN_RESET
+#define LED_ON     GPIO_PIN_SET
+#define BUTTON_PRESSED        GPIO_PIN_RESET
+#define BUTTON_NOT_PRESSED    GPIO_PIN_SET
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -47,8 +50,8 @@ UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 //* Microcontroller Transmit Variables
-uint8_t tx_buffer[] = "Introduction to USART!\r\n"; // Transmit from microcontroller to laptop
-uint16_t char_size = (uint16_t)(sizeof(tx_buffer) - 1); // Takes size of string
+uint8_t tx_warning[] = "[WARNING] Fault Detected!\r\nPlease restart microcontroller...\r\n"; // Transmit warning message from microcontroller to laptop
+uint16_t tx_char_size = (uint16_t)(sizeof(tx_warning) - 1); // Takes size of string
 
 //* Laptop Receive Variables
 uint8_t rx_indx;
@@ -104,7 +107,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_UART_Receive_IT(&huart2, rx_data, data_size); // Starts checking for data being received without pausing the program (non-blocking)
+  // HAL_UART_Receive_IT(&huart2, rx_data, data_size); // Starts checking for data being received without pausing the program (non-blocking)
 
   /* USER CODE END 2 */
 
@@ -115,7 +118,16 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    // HAL_UART_Transmit(&huart2, tx_buffer, char_size, 10); // Transmit data function
+    // if (HAL_GPIO_ReadPin(Green_LED_GPIO_Port, Green_LED_Pin) == LED_OFF) 
+    // {
+    //   if (HAL_GPIO_ReadPin(BLUE_BUTTON_GPIO_Port, BLUE_BUTTON_Pin) == BUTTON_PRESSED)
+    //     HAL_GPIO_WritePin(Green_LED_GPIO_Port, Green_LED_Pin, LED_ON);
+    // }
+
+    // else if (HAL_GPIO_ReadPin(BLUE_BUTTON_GPIO_Port, BLUE_BUTTON_Pin) == BUTTON_NOT_PRESSED)
+    //   HAL_GPIO_WritePin(Green_LED_GPIO_Port, Green_LED_Pin, LED_OFF);
+    // HAL_GPIO_WritePin(Green_LED_GPIO_Port, Green_LED_Pin, GPIO_PIN_SET);
+    // HAL_UART_Transmit(&huart2, tx_warning, tx_char_size, 10); // Transmit data function
     // HAL_Delay(1000); // Transmit data in intervals of 1 second
   }
   /* USER CODE END 3 */
@@ -234,21 +246,40 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(Green_LED_GPIO_Port, &GPIO_InitStruct);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) //  Initiates when ALL the data has been received
+
+// Blue Button Trigger interrupt
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-  /* Prevent unused argument(s) compilation warning */
-  UNUSED(huart);
-  /* NOTE: This function should not be modified, when the callback is needed,
-           the HAL_UART_RxCpltCallback could be implemented in the user file
-   */
-  HAL_UART_Transmit(&huart2, rx_data, data_size, 10); // Transmit back data that was received
+  if (GPIO_Pin == BLUE_BUTTON_Pin)
+  {
+    HAL_GPIO_WritePin(Green_LED_GPIO_Port, Green_LED_Pin, GPIO_PIN_SET); // Turns on Green LED
+    HAL_UART_Transmit(&huart2, tx_warning, tx_char_size, 10);
+  }
+  else
+  {
+    __NOP();
+  }
 }
+
+// void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) //  Initiates when ALL the data has been received
+// {
+//   /* Prevent unused argument(s) compilation warning */
+//   UNUSED(huart);
+//   /* NOTE: This function should not be modified, when the callback is needed,
+//            the HAL_UART_RxCpltCallback could be implemented in the user file
+//    */
+//   HAL_UART_Transmit(&huart2, rx_data, data_size, 10); // Transmit back data that was received
+// }
 
 /* USER CODE END 4 */
 
