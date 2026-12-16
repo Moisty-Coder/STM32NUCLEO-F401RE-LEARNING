@@ -20,6 +20,8 @@ BLUE_BUTTON
 
 - GPIO Pull-up/Pull-down: Pull-up
 
+### NVIC
+EXTI line[15:10] interrupts: (enabled) --- [IMPORTANT]
 
  
 
