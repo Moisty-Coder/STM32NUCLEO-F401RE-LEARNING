@@ -57,7 +57,7 @@ The configurations settings for Putty can be found in the parameter settings ins
 ![](images/parameter_settings.png)
 
 \
-The serial line can be found through device manager > ports as seen below. (Note: The micrcontroller must be plugged into the laptop first)
+The serial line can be found through device manager > ports as seen below. (Note: The microcontroller must be plugged into the laptop first)
 
 ![](images/serial_port.png)
 
