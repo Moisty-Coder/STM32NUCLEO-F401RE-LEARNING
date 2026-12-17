@@ -1,4 +1,7 @@
-## UART (Universal Asynchronous Receiver Transmitter)
+## UART (Universal Asynchronous Receiver Transmitter) 
+
+### Status:
+*IN PROGRESS*
 
 ### Function:
 This serves as an intermediate challenge that combines past knowledge and applies UART. The program functions to control the green LED (PA5) by accepting specific user input through putty. At the same, the program also checks when the blue button has been pressed, and if so, transmits a display warning in putty while making the LED blink. In this fault state, no other user input may be accepted unlesss the microcontroller is reset.
