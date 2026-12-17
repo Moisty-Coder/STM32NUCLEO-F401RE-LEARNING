@@ -11,7 +11,7 @@ EXTI is useful for emergency switches where one button push will shut the whole 
 ## Special Configurations:
 
 ### User Labels
-PA5: Green_LED,\   
+PA5: Green_LED,\
 PC13-ANTI_TAMP: BLUE_BUTTON
 
 ### GPIO
