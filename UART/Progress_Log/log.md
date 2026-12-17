@@ -6,4 +6,5 @@ Added the interrupt fault warning system. Currently, it repeatedly trasnmits the
 
 Challenge Faced: I forgot to check the box to enable interrupts in STMCubeMX, leading to some undesireble debugging sessions.
 
+Blue button pressed 5 times, transmitting message 5 times:
 ![](images/fault_detection.png)
