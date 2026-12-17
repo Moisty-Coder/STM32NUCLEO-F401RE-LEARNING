@@ -4,8 +4,7 @@
   * @file           : main.c
   * @brief          : Main program body
   * TODO:
-    //* Work on input parsing, and displaying puTTY input screen.
-    //* Improve Interrupt system by preventing multiple fault warnings.
+    Work on input parsing, and displaying puTTY input screen.
   ******************************************************************************
   * @attention
   *
@@ -21,6 +20,9 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "stm32f4xx_hal.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -29,6 +31,15 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
+
+// Definations for enumerating status codes.
+typedef enum Status
+{
+  STATUS_FIRST = 0,
+  STATUS_OK = 0,
+  STATUS_FAULT,
+  STATUS_LAST = STATUS_FAULT
+} Status_t;
 
 /* USER CODE END PTD */
 
@@ -50,8 +61,8 @@ UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 //* Microcontroller Transmit Variables
-uint8_t tx_warning[] = "[WARNING] Fault Detected!\r\nPlease restart microcontroller...\r\n"; // Transmit warning message from microcontroller to laptop
-uint16_t tx_char_size = (uint16_t)(sizeof(tx_warning) - 1); // Takes size of string
+static const uint8_t tx_warning[] = "[WARNING] Fault Detected!\r\nPlease restart microcontroller...\r\n"; // Transmit warning message from microcontroller to laptop
+static const uint16_t tx_char_size = (uint16_t)(sizeof(tx_warning) - 1); // Takes size of string
 
 //* Laptop Receive Variables
 uint8_t rx_indx;
@@ -60,6 +71,11 @@ uint8_t rx_buffer[100];
 uint8_t transfer_complete;
 
 uint16_t data_size = (uint16_t)(sizeof(rx_data));
+
+volatile uint8_t fault_flag = (uint8_t)STATUS_OK; // Default Normal State
+uint32_t last_blink_time = 0U;
+static const uint32_t blink_interval = 1000U; // LED blink of 1 second intervals
+
 
 /* USER CODE END PV */
 
@@ -107,6 +123,8 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+
+
   // HAL_UART_Receive_IT(&huart2, rx_data, data_size); // Starts checking for data being received without pausing the program (non-blocking)
 
   /* USER CODE END 2 */
@@ -118,6 +136,19 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    if (fault_flag != (uint8_t)STATUS_OK) // If fault
+    {
+      HAL_UART_Transmit(&huart2, tx_warning, tx_char_size, 10); // Transmits warning once
+      while (1) // Infinite Fault loop (LED blink)
+      {
+        uint32_t current_time = HAL_GetTick(); // Get tick time
+        if ((current_time - last_blink_time) >= blink_interval)
+        {
+          last_blink_time = current_time;
+          HAL_GPIO_TogglePin(Green_LED_GPIO_Port, Green_LED_Pin);
+        }
+      }    
+    }
     // if (HAL_GPIO_ReadPin(Green_LED_GPIO_Port, Green_LED_Pin) == LED_OFF) 
     // {
     //   if (HAL_GPIO_ReadPin(BLUE_BUTTON_GPIO_Port, BLUE_BUTTON_Pin) == BUTTON_PRESSED)
@@ -257,19 +288,20 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-// Blue Button Trigger interrupt
+// Blue Button Trigger interrupt (ISR)
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   if (GPIO_Pin == BLUE_BUTTON_Pin)
   {
-    HAL_GPIO_WritePin(Green_LED_GPIO_Port, Green_LED_Pin, LED_ON); // Turns on Green LED
-    HAL_UART_Transmit(&huart2, tx_warning, tx_char_size, 10);
+    fault_flag = (uint8_t)STATUS_FAULT; // Flags fault
   }
   else
   {
     __NOP();
   }
 }
+//* Note: Only non-blocking code should be included in the ISR code.
+//*       ISR should be an event detector
 
 // void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) //  Initiates when ALL the data has been received
 // {
